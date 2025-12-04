@@ -1,0 +1,2220 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vector Esfuerzo y Círculos de Mohr - Mecánica del Medio Continuo</title>
+
+    <!-- Fuente Montserrat -->
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* ESTILOS GENERALES */
+        :root {
+            --gris-texto: #555;
+            --gris-fondo: #EDEDED;
+            --rojo-linea: #B03030;
+            --azul-sub: #0A8FD8;
+            --naranja: #e14b05;
+            --verde-exito: #28a745;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: white;
+            line-height: 1.6;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        /* MENÚ DE NAVEGACIÓN */
+        nav.menu {
+            display: flex;
+            justify-content: flex-end;
+            gap: 30px;
+            padding: 20px 40px;
+            background: white;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.1);
+            flex-wrap: wrap;
+        }
+
+        nav.menu a {
+            text-decoration: none;
+            color: var(--gris-texto);
+            padding: 10px 15px;
+            font-size: 16px;
+            font-weight: 500;
+            position: relative;
+            transition: all 0.3s ease;
+            border-radius: 5px;
+            white-space: nowrap;
+        }
+
+        nav.menu a:hover {
+            background: #f8f9fa;
+            color: var(--rojo-linea);
+            transform: translateY(-2px);
+        }
+
+        nav.menu a.activo {
+            color: var(--rojo-linea);
+            font-weight: 600;
+        }
+
+        nav.menu a.activo::after {
+            content: "";
+            position: absolute;
+            left: 15px;
+            right: 15px;
+            bottom: 5px;
+            height: 3px;
+            background: var(--rojo-linea);
+            border-radius: 3px;
+        }
+
+        /* BANNER PRINCIPAL CON IMAGEN DE FONDO */
+        .hero-banner {
+            width: 100%;
+            height: 400px;
+            background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.7)), 
+                        url('fondo-mohr.jpg') no-repeat center center;
+            background-size: cover;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-banner.fallback {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+        }
+
+        .hero-banner.fallback::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0,0 L100,0 L100,100 Z" fill="rgba(255,255,255,0.1)"/></svg>');
+            background-size: cover;
+        }
+
+        .hero-text {
+            color: white;
+            text-align: center;
+            position: relative;
+            z-index: 2;
+            padding: 20px;
+            max-width: 800px;
+        }
+
+        .hero-text h1 {
+    margin: 0;
+    font-size: 2.8rem; /* Más pequeño */
+    font-weight: 700;
+    text-shadow: 2px 2px 8px rgba(0,0,0,0.5);
+    margin-bottom: 10px; /* Menos espacio abajo */
+    letter-spacing: 1px;
+    line-height: 1.2; /* Mejor espaciado entre líneas */
+}
+
+.hero-text h2 {
+    margin: 0; /* Sin márgenes arriba/abajo */
+    color: #4ecdc4;
+    font-size: 1.6rem; /* Más pequeño */
+    font-weight: 400;
+    text-shadow: 1px 1px 4px rgba(0,0,0,0.5);
+    margin-bottom: 12px; /* Espacio controlado abajo */
+    line-height: 1.2;
+}
+
+.hero-text h3 {
+    margin: 0; /* CERO márgenes por defecto */
+    color: #ffd166;
+    font-size: 1.3rem; /* Más pequeño */
+    font-weight: 300;
+    text-shadow: 1px 1px 4px rgba(0,0,0,0.5);
+    line-height: 1.2;
+}
+
+        /* SECCIONES PRINCIPALES */
+        section {
+            padding: 60px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        section h2 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 30px;
+            color: var(--rojo-linea);
+            position: relative;
+            padding-bottom: 15px;
+        }
+
+        section h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 80px;
+            height: 4px;
+            background: var(--azul-sub);
+            border-radius: 2px;
+        }
+
+        p {
+            text-align: justify;
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: #444;
+            margin-bottom: 25px;
+        }
+
+        /* CONTENEDORES DE CONTENIDO */
+        .contenido-principal {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            margin: 30px 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            border: 1px solid #eef2f7;
+        }
+
+        /* ENCABEZADOS INTERNOS */
+        h3.subtitulo {
+            color: var(--azul-sub);
+            font-size: 1.8rem;
+            margin: 40px 0 20px 0;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eef2f7;
+        }
+
+        h4.subsubtitulo {
+            color: var(--naranja);
+            font-size: 1.4rem;
+            margin: 30px 0 15px 0;
+            padding-left: 15px;
+            border-left: 4px solid var(--naranja);
+        }
+
+        /* LISTAS */
+        ul, ol {
+            margin: 20px 0;
+            padding-left: 40px;
+        }
+
+        li {
+            margin-bottom: 12px;
+            line-height: 1.7;
+        }
+
+       /* IMÁGENES Y GRÁFICOS */
+.contenedor-imagen {
+    text-align: center;
+    margin: 30px auto;
+    max-width: 800px;
+    padding: 0;
+    background: transparent;
+    border: none;
+}
+
+.imagen-dinamica {
+    max-width: 100%;
+    height: auto;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    border-radius: 4px;
+    transition: opacity 0.3s ease;
+    display: block;
+    margin: 0 auto;
+}
+
+.placeholder-imagen {
+    width: 100%;
+    height: 150px;
+    background: white;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #666;
+    border: 1px dashed #ddd;
+}
+
+.pie-imagen {
+    font-style: italic;
+    color: var(--gris-texto);
+    margin-top: 8px;
+    font-size: 0.9rem;
+    text-align: center;
+    background: white;
+    padding: 5px 0;
+}
+
+        .placeholder-imagen i {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            color: #3498db;
+        }
+
+        .pie-imagen {
+            font-style: italic;
+            color: var(--gris-texto);
+            margin-top: 10px;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        /* ECUACIONES */
+        .ecuacion-display {
+            text-align: center;
+            margin: 25px auto;
+            padding: 15px;
+            font-size: 1.2rem;
+            background: transparent;
+            border: none;
+        }
+
+        .ecuacion-importante {
+            text-align: center;
+            margin: 30px auto;
+            padding: 15px;
+            font-size: 1.3rem;
+            border-left: 3px solid var(--azul-sub);
+            background: transparent;
+            font-style: italic;
+        }
+
+        /* VARIABLES CON TOOLTIP */
+        .variable {
+            position: relative;
+            cursor: help;
+            color: var(--rojo-linea);
+            font-weight: 600;
+            padding: 0 2px;
+            border-bottom: 1px dashed #3498db;
+            transition: all 0.2s ease;
+        }
+
+        .variable:hover {
+            background: #e3f2fd;
+            border-radius: 3px;
+        }
+
+        .variable:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #2c3e50;
+            color: white;
+            padding: 8px 12px;
+            font-size: 0.85rem;
+            border-radius: 6px;
+            white-space: nowrap;
+            z-index: 1000;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 5px;
+        }
+
+        .variable:hover::before {
+            content: '';
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 5px solid transparent;
+            border-top-color: #2c3e50;
+            margin-bottom: -5px;
+        }
+
+        /* EJERCICIOS */
+        .ejercicios-container {
+            margin-top: 50px;
+        }
+
+        .ejercicio-item {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border-left: 5px solid var(--azul-sub);
+            transition: transform 0.3s ease;
+        }
+
+        .ejercicio-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        .ejercicio-item h3 {
+            color: var(--rojo-linea);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .ejercicio-item h3 i {
+            font-size: 1.2em;
+        }
+
+        .enunciado {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .solucion {
+    display: none; /* ¡IMPORTANTE! Esto oculta las soluciones por defecto */
+    background: #e8f4f8;
+    padding: 20px;
+    border-radius: 8px;
+    border-left: 4px solid var(--verde-exito);
+    margin-top: 20px;
+}
+
+/* BOTÓN PARA MOSTRAR SOLUCIONES */
+.boton.mostrar-solucion {
+    background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);
+    padding: 10px 20px;
+    font-size: 0.95rem;
+}
+
+.boton.mostrar-solucion:hover {
+    background: linear-gradient(135deg, #1e7e34 0%, #28a745 100%);
+    transform: translateY(-2px);
+}
+
+.boton.ocultar-solucion {
+    background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+}
+
+.boton.ocultar-solucion:hover {
+    background: linear-gradient(135deg, #c82333 0%, #dc3545 100%);
+}
+
+        .solucion h4 {
+            color: var(--verde-exito);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* PASOS DE MOHR */
+        .pasos-mohr {
+            counter-reset: paso;
+            list-style: none;
+            padding-left: 0;
+            margin: 30px 0;
+        }
+        
+        .pasos-mohr li {
+            counter-increment: paso;
+            margin-bottom: 20px;
+            padding: 20px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-left: 5px solid #3498db;
+            border-radius: 8px;
+            position: relative;
+            padding-left: 110px;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.08);
+        }
+        
+        .pasos-mohr li:hover {
+            transform: translateX(10px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.15);
+            border-left-color: #2980b9;
+            background: linear-gradient(135deg, #ffffff 0%, #f1f8ff 100%);
+        }
+        
+        .pasos-mohr li:before {
+            content: "Paso " counter(paso);
+            position: absolute;
+            left: 0;
+            top: 20px;
+            background: #3498db;
+            color: white;
+            font-weight: bold;
+            padding: 8px 15px;
+            border-radius: 0 8px 8px 0;
+            width: 65px;
+            text-align: center;
+            font-size: 0.9em;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+        }
+
+        /* SECCIÓN ACTIVIDADES */
+        .seccion-actividades {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .tarjeta-actividad {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            border: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .tarjeta-actividad:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+            border-color: var(--azul-sub);
+        }
+
+        .tarjeta-actividad h3 {
+            color: var(--rojo-linea);
+            margin-bottom: 15px;
+            font-size: 1.4rem;
+        }
+
+        .tarjeta-actividad p {
+            text-align: center;
+            margin-bottom: 20px;
+            flex-grow: 1;
+        }
+
+        .boton {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--azul-sub) 0%, #0870b9 100%);
+            color: white;
+            padding: 12px 28px;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            box-shadow: 0 4px 15px rgba(10, 143, 216, 0.3);
+            margin-top: auto;
+        }
+
+        .boton:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(10, 143, 216, 0.4);
+            background: linear-gradient(135deg, #0870b9 0%, var(--azul-sub) 100%);
+        }
+
+        /* MODALES */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .contenido-modal {
+            background: white;
+            width: 90%;
+            max-width: 800px;
+            max-height: 85vh;
+            margin: 7vh auto;
+            border-radius: 15px;
+            padding: 30px;
+            position: relative;
+            overflow-y: auto;
+            animation: slideIn 0.4s ease;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .cerrar-modal {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 28px;
+            cursor: pointer;
+            color: #666;
+            background: none;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .cerrar-modal:hover {
+            background: #f8f9fa;
+            color: #333;
+            transform: rotate(90deg);
+        }
+
+        /* CUESTIONARIO */
+        .pregunta {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f1f5f9;
+        }
+
+        .pregunta:last-child {
+            border-bottom: none;
+        }
+
+        .pregunta p {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .opcion {
+            display: block;
+            margin: 10px 0;
+            padding: 12px;
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            padding-left: 45px;
+        }
+
+        .opcion:hover {
+            background: #e3f2fd;
+            border-color: var(--azul-sub);
+            transform: translateX(5px);
+        }
+
+        .opcion input[type="radio"] {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        /* RESULTADOS */
+        .resultado {
+            text-align: center;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .resultado.exito {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .resultado.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .resultado.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        /* FUENTES DE CONSULTA */
+        .lista-fuentes {
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 25px;
+            margin-top: 30px;
+        }
+
+        .fuente-item {
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .fuente-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .fuente-item strong {
+            color: var(--rojo-linea);
+            display: block;
+            margin-bottom: 5px;
+            font-size: 1rem;
+        }
+
+        /* BARRA DE PROGRESO */
+        .barra-progreso {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--azul-sub), var(--naranja));
+            z-index: 101;
+            transition: width 0.3s ease;
+        }
+
+        /* FOOTER */
+        footer {
+            background: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 30px;
+            margin-top: 60px;
+        }
+
+        footer p {
+            color: #bdc3c7;
+            text-align: center;
+        }
+
+        /* RESPONSIVIDAD */
+        @media (max-width: 768px) {
+            nav.menu {
+                flex-direction: column;
+                gap: 10px;
+                padding: 15px;
+                text-align: center;
+            }
+            
+            nav.menu a {
+                width: 100%;
+                text-align: center;
+            }
+            
+            .hero-banner {
+                height: 300px;
+            }
+            
+            .hero-text h1 {
+                font-size: 2.2rem;
+            }
+            
+            .hero-text h2 {
+                font-size: 1.2rem;
+            }
+            
+            .hero-text h3 {
+                font-size: 1.1rem;
+            }
+            
+            section {
+                padding: 40px 15px;
+            }
+            
+            section h2 {
+                font-size: 1.8rem;
+            }
+            
+            .contenido-principal {
+                padding: 25px;
+            }
+            
+            .seccion-actividades {
+                grid-template-columns: 1fr;
+            }
+            
+            .contenido-modal {
+                width: 95%;
+                padding: 20px;
+                margin: 5vh auto;
+            }
+            
+            .tarjeta-actividad {
+                padding: 20px;
+            }
+            
+            .ejercicio-item {
+                padding: 15px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero-banner {
+                height: 250px;
+            }
+            
+            .hero-text h1 {
+                font-size: 1.8rem;
+            }
+            
+            .boton {
+                padding: 10px 20px;
+                font-size: 0.9rem;
+            }
+            
+            ul, ol {
+                padding-left: 25px;
+            }
+        }
+
+        /* ANIMACIONES */
+        .fade-in {
+            animation: fadeInUp 0.6s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- BARRA DE PROGRESO -->
+    <div class="barra-progreso" id="barraProgreso"></div>
+
+    <!-- MENÚ DE NAVEGACIÓN -->
+    <nav class="menu">
+        <a href="#home" class="activo">Home</a>
+        <a href="#introduccion">Introducción</a>
+        <a href="#actividades">Actividades</a>
+        <a href="#autoevaluacion">Autoevaluación</a>
+        <a href="#fuentes">Fuentes</a>
+    </nav>
+
+<!-- SECCIÓN HOME/BANNER -->
+<section id="home" class="fade-in">
+    <div class="hero-banner" id="heroBanner">
+        <div class="hero-text">
+            <h1>Descomposición del vector esfuerzo<br>en esfuerzos normales y cortantes</h1>
+            <h2>(Representación mediante círculos de Mohr)</h2>
+            <h3>Elementos de Mecánica del Medio Continuo</h3>
+            <h3 style="margin-top: 2px;">Departamento de Termofluidos</h3>
+        </div>
+    </div>
+</section>
+    <!-- SECCIÓN INTRODUCCIÓN -->
+    <section id="introduccion" class="fade-in">
+        <div class="contenido-principal">
+            <h2>Introducción</h2>
+            
+            <p>El estudio de los esfuerzos en materiales es esencial en ingeniería para garantizar la seguridad y eficiencia de las estructuras. La descomposición del vector esfuerzo y la representación mediante el círculo de Mohr permiten determinar los esfuerzos normales y cortantes en planos inclinados y localizar los esfuerzos principales, lo cual es fundamental para el diseño estructural.</p>
+
+            <h3 class="subtitulo">Definición de esfuerzo y su representación tensorial</h3>
+
+            <p>El esfuerzo es la fuerza interna que actúa dentro de un material por unidad de área, generada en respuesta a cargas externas. En ingeniería, el esfuerzo se representa mediante un tensor, que en dos dimensiones se puede expresar como:</p>
+
+            <div class="ecuacion-display">
+                \[ \sigma = \begin{bmatrix} \sigma_x & \tau_{xy} \\ \tau_{yx} & \sigma_y \end{bmatrix} \]
+            </div>
+
+            <p>donde <span class="variable" data-tooltip="Esfuerzo normal en dirección x">\(\sigma_x\)</span> y <span class="variable" data-tooltip="Esfuerzo normal en dirección y">\(\sigma_y\)</span> son los esfuerzos normales, <span class="variable" data-tooltip="Esfuerzo cortante en plano xy">\(\tau_{xy}\)</span> y <span class="variable" data-tooltip="Esfuerzo cortante en plano yx">\(\tau_{yx}\)</span> son los esfuerzos cortantes. Este formalismo permite analizar la distribución de fuerzas internas en cualquier plano dentro del material.</p>
+
+            <h3 class="subtitulo">Componentes del Esfuerzo en un Punto</h3>
+            
+            <p>En un punto material, el vector esfuerzo se puede descomponer en:</p>
+            
+            <ul>
+                <li><strong>Esfuerzos normales (σ):</strong> actúan perpendicularmente al plano considerado, provocando tensiones de tracción o compresión.</li>
+                <li><strong>Esfuerzos cortantes (τ):</strong> actúan paralelos al plano, generando esfuerzos de corte o deslizamiento interno.</li>
+            </ul>
+
+            <p>Esta descomposición es fundamental para determinar la resistencia de los materiales y su comportamiento ante cargas combinadas.</p>
+
+            <h3 class="subtitulo">Componentes Normal y Tangencial del Vector Esfuerzo</h3>
+            
+            <p>El vector esfuerzo <span class="variable" data-tooltip="Vector esfuerzo total">\(t_n\)</span> puede descomponerse en un vector esfuerzo normal <span class="variable" data-tooltip="Componente normal">\(\sigma_n\)</span> y en un vector esfuerzo cortante <span class="variable" data-tooltip="Componente tangencial">\(\tau_n\)</span>, tal como se muestra en la figura. De esta manera, se obtiene:</p>
+
+            <div class="ecuacion-display">
+                \[ t_n = \sigma_n + \tau_n \]
+            </div>
+
+            <!-- IMAGEN 1.1 -->
+            <div class="contenedor-imagen">
+                <div id="imagen1-container">
+                    <div class="placeholder-imagen">
+                        <i class="fas fa-cube"></i>
+                        <p>Figura 1.1: Descomposición del vector esfuerzo</p>
+                        <p style="font-size: 0.8rem; color: #999;">Cargando imagen...</p>
+                    </div>
+                </div>
+                <div class="pie-imagen">Descomposición del vector esfuerzo en componentes normal y tangencial<br>
+                    Fuente: Rivera Constantino, R. (2024). Fundamentos de mecánica del medio continuo. Facultad de Ingeniería, UNAM.
+                </div>
+            </div>
+
+            <p>El módulo del vector esfuerzo normal <span class="variable" data-tooltip="Magnitud del esfuerzo normal">\(\sigma_n\)</span> se puede calcular como la proyección del vector esfuerzo \(t_n\) sobre la dirección \(n\):</p>
+
+            <div class="ecuacion-display">
+                \[ |\sigma_n| = \sigma_n = t_n \cdot n \]
+            </div>
+
+            <p>El vector esfuerzo cortante \(\tau_n\) se puede calcular como la diferencia vectorial:</p>
+
+            <div class="ecuacion-display">
+                \[ \tau_n = t_n - \sigma_n \]
+            </div>
+
+            <p>La normal \(n\) que define el plano donde actúa \(t_n\) se puede expresar en función de sus cosenos directores como:</p>
+
+            <div class="ecuacion-display">
+                \[ n = \cos \alpha \, i + \cos \beta \, j + \cos \gamma \, k \]
+            </div>
+
+            <p>siendo \( \alpha, \beta, \gamma \) los ángulos que forman los ejes de referencia cartesianos con la dirección de dicha normal. Llamando a:</p>
+
+            <div class="ecuacion-display">
+                \[ \cos \alpha = n_x ; \quad \cos \beta = n_y ; \quad \cos \gamma = n_z \]
+            </div>
+
+            <p>La normal \( n \) se puede expresar como:</p>
+
+            <div class="ecuacion-display">
+                \[ n = n_x \, i + n_y \, j + n_z \, k \]
+            </div>
+
+            <p>El vector esfuerzo \( \sigma_n \) es positivo si tiene la misma dirección que el vector \( n \) (tensión), en caso contrario será negativo (compresión); \( \sigma_n \) siempre será normal al plano de corte.</p>
+
+            <p>El vector esfuerzo cortante \( \tau_n \) siempre estará alojado en el plano de corte; \( \tau_n \) adopta cualquier dirección.</p>
+
+            <p>En un marco de referencia cartesiano, es usual descomponer a \(\tau_n\) en dos componentes paralelas a los ejes del marco de referencia. Por lo tanto, el vector esfuerzo \(t_n\) se puede expresar como:</p>
+
+            <div class="ecuacion-display">
+                \[ t_n = \sigma_{yy} + t_{yx} + t_{yz} \]
+            </div>
+
+            <p>En esta ecuación, el primer subíndice indica la dirección de la normal al plano donde actúa dicho esfuerzo; mientras que el segundo, indica la dirección del eje cartesiano al cual es paralelo. En caras positivas (las frontales), las componentes de esfuerzos serán positivas, cuando tengan la dirección de los ejes del marco de referencia.</p>
+
+            <p>En caras negativas (las posteriores), las componentes de esfuerzo serán positivas cuando sean de dirección contraria a la de los ejes del marco de referencia.</p>
+
+            <!-- IMAGEN 1.2 -->
+            <div class="contenedor-imagen">
+                <div id="imagen8-container">
+                    <div class="placeholder-imagen">
+                        <i class="fas fa-project-diagram"></i>
+                        <p>Figura 1.2: Componentes del vector esfuerzo</p>
+                        <p style="font-size: 0.8rem; color: #999;">Cargando imagen...</p>
+                    </div>
+                </div>
+                <div class="pie-imagen">Componentes del vector esfuerzo cortante \( t_n \) en un sistema de referencia cartesiano<br>
+                    Fuente: Rivera Constantino, R. (2024). Fundamentos de mecánica del medio continuo. Facultad de Ingeniería, UNAM.</div>
+            </div>
+
+            <h3 class="subtitulo">Región de Mohr</h3>
+            
+            <p>Puesto que conocido el tensor esfuerzo y elegido un plano de corte imaginario que contiene a un punto P del medio continuo, cuya normal está dada por el vector \( n \), podemos determinar a la pareja de valores \( (\sigma_n, \tau_n) \) mediante:</p>
+
+            <div class="ecuacion-display">
+                \[ \tau_n = \pm \sqrt{\left| t_n \right|^2 - \sigma_n^2} \]
+            </div>
+
+            <p>Otto Mohr estableció el plano coordenado \( (\sigma_n, \tau_n) \) con lo cual queda establecida la correspondencia entre las normales a los planos que pasan por el punto P del material en estudio y el punto \( (\sigma_n, \tau_n) \) de dicho plano.</p>
+
+            <!-- IMAGEN 1.3 (image10) -->
+            <div class="contenedor-imagen">
+                <div id="imagen10-container">
+                    <div class="placeholder-imagen">
+                        <i class="fas fa-drafting-compass"></i>
+                        <p>Figura 1.3: Plano de Mohr</p>
+                        <p style="font-size: 0.8rem; color: #999;">Cargando imagen...</p>
+                    </div>
+                </div>
+                <div class="pie-imagen">Imagen de Christian Otto Mohr<br>
+                     Fuente: Wikimedia Commons</div>
+            </div>
+
+            <p>Sin embargo, la situación inversa no es verdadera, es decir, existen puntos del plano de Mohr, cuyas coordenadas no representan a esfuerzos actuantes en ninguno de los planos que pasan por el punto P.</p>
+
+            <p>Por lo tanto, resulta de interés definir la región de Mohr, cuyos puntos representan a esfuerzos realmente actuantes en planos que pasan por el punto P. Para resolver este problema se procede de la siguiente manera.</p>
+
+            <!-- IMAGEN 1.4 (image11) -->
+            <div class="contenedor-imagen">
+                <div id="imagen11-container">
+                    <div class="placeholder-imagen">
+                        <i class="fas fa-draw-polygon"></i>
+                        <p>Figura 1.4: Resolución del problema de la región de Mohr</p>
+                        <p style="font-size: 0.8rem; color: #999;">Cargando imagen...</p>
+                    </div>
+                </div>
+                <div class="pie-imagen">Procedimiento para resolver el problema de la región de Mohr<br>
+                    Fuente: Rivera Constantino, R. (2024). Fundamentos de mecánica del medio continuo. Facultad de Ingeniería, UNAM.</div>
+            </div>
+ <p>
+                Sea \(n\) la normal a un plano que pasa por un punto P de un medio continuo, cuyos cosenos directores son \(\cos \alpha\), \(\cos \beta\), \(\cos \gamma\). Asociado a dicho plano existirá un vector esfuerzo \(t_n\), tal que:
+            </p>
+
+            <div class="ecuacion-display">
+                \[ \overline{t}_n = [T_{ij}] | \overline{n} | \quad \text{(Ecuación 1)} \]
+            </div>
+
+            <p>
+                Aceptemos además que en el punto P existan las direcciones principales \(n_1\), \(n_2\), \(n_3\) en las cuales se definan a los planos principales con esfuerzos actuantes \(\sigma_1\), \(\sigma_2\), \(\sigma_3\) respectivamente.
+            </p>
+
+            <p>
+                Tomando como base el marco de referencia anterior, la ecuación (1) puede ser escrita como:
+            </p>
+
+            <div class="ecuacion-display">
+                \[ \overline{t}_n = 
+                \begin{bmatrix}
+                \sigma_1 & 0 & 0 \\
+                0 & \sigma_2 & 0 \\
+                0 & 0 & \sigma_3
+                \end{bmatrix}
+                \begin{vmatrix}
+                \cos \alpha \\
+                \cos \beta \\
+                \cos \gamma
+                \end{vmatrix} \]
+            </div>
+
+            <p>
+                El vector esfuerzo resulta:
+            </p>
+
+            <div class="ecuacion-display">
+                \[ \overline{t}_n = \sigma_1 \cos \alpha \, \overline{i} + \sigma_2 \cos \beta \, \overline{j} + \sigma_3 \cos \gamma \, \overline{k} \]
+            </div>
+
+            <div class="ecuacion-display">
+                \[ |\overline{t}_n|^2 = \sigma_n^2 + \tau_n^2 = \sigma_1^2 \cos^2 \alpha + \sigma_2^2 \cos^2 \beta + \sigma_3^2 \cos^2 \gamma \]
+            </div>
+
+            <p>
+                La magnitud del esfuerzo normal es igual a:
+            </p>
+
+            <div class="ecuacion-display">
+                \[ \sigma_n = \overline{t}_n \cdot \overline{n} = \sigma_1 \cos^2 \alpha + \sigma_2 \cos^2 \beta + \sigma_3 \cos^2 \gamma \]
+            </div>
+
+            <p>
+                haciendo uso de estas dos últimas ecuaciones, conjuntamente con:
+            </p>
+
+            <div class="ecuacion-display">
+                \[ \cos^2 \alpha + \cos^2 \beta + \cos^2 \gamma = 1 \]
+            </div>
+
+            <p>
+                resolvemos el problema planteado, es decir, determinamos al vector n que define al plano que pasa por el punto P en el cual actúan \(\sigma_n\) y \(\tau_n\). Obsérvese que al hacer este planteamiento los cosenos directores cos \(\alpha\), cos \(\beta\), cos \(\gamma\) son ahora una función de \(\sigma_1\), \(\sigma_2\), \(\sigma_3\), \(\sigma_n\) y \(\tau_n\), los cuales al graficar los en el plano de Mohr, conducen a la región solución buscada.
+            </p>
+
+            <p>
+                El sistema de ecuaciones planteado es el siguiente:
+            </p>
+
+            <div class="ecuacion-display">
+                \[ |\overline{t}_n|^2 = \sigma_1^2 \cos^2 \alpha + \sigma_2^2 \cos^2 \beta + \sigma_3^2 \cos^2 \gamma \]
+            </div>
+
+            <div class="ecuacion-display">
+                \[ \sigma_n = \sigma_1 \cos^2 \alpha + \sigma_2 \cos^2 \beta + \sigma_3 \cos^2 \gamma \]
+            </div>
+
+            <div class="ecuacion-display">
+                \[ 1 = \cos^2 \alpha + \cos^2 \beta + \cos^2 \gamma \]
+            </div>
+
+            <p>
+                Estas ecuaciones pueden representarse de una manera matricial como:
+            </p>
+
+            <div class="ecuacion-display">
+                \[ \begin{bmatrix}
+                \sigma_1^2 & \sigma_2^2 & \sigma_3^2 \\
+                \sigma_1 & \sigma_2 & \sigma_3 \\
+                1 & 1 & 1
+                \end{bmatrix}
+                \begin{vmatrix}
+                \cos^2\alpha \\
+                \cos^2\beta \\
+                \cos^2\gamma
+                \end{vmatrix}
+                =
+                \begin{vmatrix}
+                \sigma_n^2 + \tau_n^2 \\
+                \sigma_n \\
+                1
+                \end{vmatrix} \]
+            </div>
+
+            <p>
+                Resolviendo el sistema de ecuaciones planteado para \(\cos^2\alpha\); \(\cos^2\beta\); \(\cos^2\gamma\), mediante el método de Cramer, procedemos de la siguiente manera.
+            </p>
+
+            <p>
+                Cálculo del determinante de la matriz de coeficientes:
+            </p>
+
+            <div class="ecuacion-display">
+                \[ \begin{vmatrix}
+                \sigma_1^2 & \sigma_2^2 & \sigma_3^2 \\
+                \sigma_1 & \sigma_2 & \sigma_3 \\
+                1 & 1 & 1
+                \end{vmatrix}
+                = \sigma_1^2 \left( \sigma_2 - \sigma_3 \right) - \sigma_2^2 \left( \sigma_1 - \sigma_3 \right) + \sigma_3^2 \left( \sigma_1 - \sigma_2 \right) \]
+            </div>
+
+            <p>
+                Para \(\cos^2\alpha\), se tiene:
+            </p>
+
+            <div class="ecuacion-display">
+                \[ \begin{vmatrix}
+                \sigma_n^2 + \tau_n^2 & \sigma_2^2 & \sigma_3^2 \\
+                \sigma_n & \sigma_2 & \sigma_3 \\
+                1 & 1 & 1
+                \end{vmatrix} = (\sigma_n^2 + \tau_n^2)(\sigma_2 - \sigma_3) - \sigma_2^2(\sigma_n - \sigma_3) + \sigma_3^2(\sigma_n - \sigma_2) \]
+            </div>
+
+            <div class="ecuacion-display">
+                \[ = (\sigma_n^2 + \tau_n^2)(\sigma_2 - \sigma_3) - \sigma_2^2\sigma_n + \sigma_2^2\sigma_3 + \sigma_3^2\sigma_n - \sigma_3^2\sigma_2 \]
+            </div>
+
+            <div class="ecuacion-display">
+                \[ = (\sigma_n^2 + \tau_n^2)(\sigma_2 - \sigma_3) - \sigma_n(\sigma_2 + \sigma_3)(\sigma_2 - \sigma_3) + \sigma_2\sigma_3(\sigma_2 - \sigma_3) \]
+            </div>
+
+            <div class="ecuacion-display">
+                \[ \cos^2\alpha = \frac{(\sigma_n^2 + \tau_n^2)(\sigma_2 - \sigma_3) - \sigma_n(\sigma_2 + \sigma_3)(\sigma_2 - \sigma_3) + \sigma_2\sigma_3(\sigma_2 - \sigma_3)}{\sigma_1^2(\sigma_2 - \sigma_3) - \sigma_2^2(\sigma_1 - \sigma_3) + \sigma_3^2(\sigma_1 - \sigma_2)} \]
+            </div>
+
+            <div class="ecuacion-display">
+                \[ = \frac{(\sigma_n^2 + \tau_n^2) - \sigma_n(\sigma_2 + \sigma_3) + \sigma_2\sigma_3}{\sigma_1^2 + \frac{-\sigma_2^2(\sigma_1 - \sigma_3) + \sigma_3^2(\sigma_1 - \sigma_2)}{(\sigma_2 - \sigma_3)}} \]
+            </div>
+
+            <p>
+                El denominador se puede simplificar como sigue:
+            </p>
+
+            <div class="ecuacion-display">
+                \[ \sigma_1^2 + \frac{-\sigma_2^2\sigma_1 + \sigma_2^2\sigma_3 + \sigma_3^2\sigma_1 - \sigma_3^2\sigma_2}{(\sigma_2 - \sigma_3)} = \]
+            </div>
+
+            <div class="ecuacion-display">
+                \[ \sigma_1^2 + \frac{(\sigma_2 - \sigma_3)(-\sigma_2\sigma_1 + \sigma_2\sigma_3 - \sigma_1\sigma_3)}{(\sigma_2 - \sigma_3)} \]
+            </div>
+
+            <div class="ecuacion-display">
+                \[ = (\sigma_2 - \sigma_1)(\sigma_3 - \sigma_1) \]
+            </div>
+
+            <p>
+                Por tanto:
+            </p>
+
+            <div class="ecuacion-display">
+                \[ \cos^2 \alpha = \frac{\left( \sigma_n^2 + \tau_n^2 \right) - \sigma_n \left( \sigma_2 + \sigma_3 \right) + \sigma_2 \sigma_3}{\left( \sigma_2 - \sigma_1 \right) \left( \sigma_3 - \sigma_1 \right)} \quad \text{(2)} \]
+            </div>
+
+            <p>
+                De la misma manera, se obtiene para \(\cos^2 \beta\) y \(\cos^2 \gamma\):
+            </p>
+
+            <div class="ecuacion-display">
+                \[ \cos^2 \beta = \frac{\left( \sigma_n^2 + \tau_n^2 \right) - \sigma_n \left( \sigma_1 + \sigma_3 \right) + \sigma_1 \sigma_3}{\left( \sigma_1 - \sigma_2 \right) \left( \sigma_3 - \sigma_2 \right)} \]
+            </div>
+
+            <div class="ecuacion-display">
+                \[ \cos^2 \gamma = \frac{\left( \sigma_n^2 + \tau_n^2 \right) - \sigma_n \left( \sigma_1 + \sigma_2 \right) + \sigma_1 \sigma_2}{\left( \sigma_1 - \sigma_3 \right) \left( \sigma_2 - \sigma_3 \right)} \]
+            </div>
+
+            <p>
+                Procediendo por simple análisis de estas ecuaciones, podemos definir a la región buscada. Así en la ecuación (2), observamos lo siguiente:
+            </p>
+
+            <p>
+                Dado que: \(\sigma_1 \geq \sigma_2 \geq \sigma_3\)
+            </p>
+
+            <p>
+                concluimos que: \(\left( \sigma_2 - \sigma_1 \right) \left( \sigma_3 - \sigma_1 \right) \geq 0\)
+            </p>
+
+            <p>
+                y como: \(\cos^2 \alpha \geq 0\)
+            </p>
+
+            <p>
+                por lo tanto: \(\left( \sigma_n^2 + \tau_n^2 \right) - \sigma_n \left( \sigma_2 + \sigma_3 \right) + \sigma_2 \sigma_3 \geq 0\)
+            </p>
+
+            <p>
+                Ecuación que puede ser escrita como:
+            </p>
+
+            <div class="ecuacion-display">
+                \[ \sigma_n^2 - \sigma_n \left( \sigma_2 + \sigma_3 \right) + \tau_n^2 \geq -\sigma_2 \sigma_3 \]
+            </div>
+
+            <p>
+                Completando el binomio cuadrado del primer miembro:
+            </p>
+
+            <div class="ecuacion-display">
+                \[ \sigma_n^2 - \sigma_n \left( \sigma_2 + \sigma_3 \right) + \left( \frac{\sigma_2 + \sigma_3}{2} \right)^2 + \tau_n^2 \geq -\sigma_2 \sigma_3 + \left( \frac{\sigma_2 + \sigma_3}{2} \right)^2 \]
+            </div>
+
+            <div class="ecuacion-display">
+                \[ \geq \frac{\sigma_2^2 + 2\sigma_2 \sigma_3 + \sigma_3^2 - 4\sigma_2 \sigma_3}{4} \]
+            </div>
+
+            <div class="ecuacion-display">
+                \[ \geq \frac{\sigma_2^2 - 2\sigma_2 \sigma_3 + \sigma_3^2}{4} \geq \left( \frac{\sigma_2 - \sigma_3}{2} \right)^2 \]
+            </div>
+
+            <div class="ecuacion-display">
+                \[ \left( \sigma_n - \frac{\sigma_2 + \sigma_3}{2} \right)^2 + \tau_n^2 \geq \left( \frac{\sigma_2 - \sigma_3}{2} \right)^2 \]
+            </div>
+
+            <p>
+                Obsérvese que con el signo de igualdad la ecuación anterior define a una circunferencia de radio:
+            </p>
+
+            <div class="ecuacion-display">
+                \[ R_{\alpha} = \frac{\sigma_2 - \sigma_3}{2} \]
+            </div>
+
+            <p>
+                y centro en:
+            </p>
+
+            <div class="ecuacion-display">
+                \[ C_\alpha = \left( \frac{\sigma_2 + \sigma_3}{2}, 0 \right) \]
+            </div>
+
+            <p>
+                De esta manera concluimos que en lo referente a \(\cos^2\alpha\), la región buscada viene dada por los puntos de la circunferencia definida y los exteriores a él.
+            </p>
+
+            <p>
+                Respecto a \(\cos^2 \beta\), obtenemos:
+            </p>
+
+            <div class="ecuacion-display">
+                \[ \left( \sigma_n - \frac{\sigma_1 + \sigma_3}{2} \right)^2 + \tau_n^2 \leq \left( \frac{\sigma_1 - \sigma_3}{2} \right)^2 \]
+            </div>
+
+            <p>
+                Es decir, la región buscada queda definida por los puntos de la circunferencia de radio:
+            </p>
+
+            <div class="ecuacion-display">
+                \[ R_\beta = \frac{\sigma_1 - \sigma_3}{2} \]
+            </div>
+
+            <p>
+                y centro en
+            </p>
+
+            <div class="ecuacion-display">
+                \[ C_\beta = \left( \frac{\sigma_1 + \sigma_3}{2}, 0 \right) \]
+            </div>
+
+            <p>
+                así como los puntos interiores a él. Respecto a \(\cos^2 \gamma\), obtenemos:
+            </p>
+
+            <div class="ecuacion-display">
+                \[ \left( \sigma_n - \frac{\sigma_1 + \sigma_2}{2} \right)^2 + \tau_n^2 \leq \left( \frac{\sigma_1 - \sigma_2}{2} \right)^2 \]
+            </div>
+
+       <p>
+    Es decir, se trata de los puntos de la circunferencia de radio:
+</p>
+
+<div class="ecuacion-display">
+    \[ R_{\gamma} = \frac{\sigma_1 - \sigma_2}{2} \]
+</div>
+
+<p>
+    y centro en
+</p>
+
+<div class="ecuacion-display">
+    \[ C_{\gamma} = \left( \frac{\sigma_1 + \sigma_2}{2}, 0 \right) \]
+</div>
+
+            <p>
+                así como los puntos exteriores a él. 
+            </p>
+
+            <p>
+               Por lo tanto, la región buscada es la parte achurada que se muestra abajo. 
+            </p>
+
+
+            <!-- IMAGEN 1.5 (image33) -->
+            <div class="contenedor-imagen">
+                <div id="imagen33-container">
+                    <div class="placeholder-imagen">
+                        <i class="fas fa-shapes"></i>
+                        <p>Figura 1.5: Región de Mohr</p>
+                        <p style="font-size: 0.8rem; color: #999;">Cargando imagen...</p>
+                    </div>
+                </div>
+                <div class="pie-imagen">Región de Mohr (parte achurada)<br>
+                    Fuente: Rivera Constantino, R. (2024). Fundamentos de mecánica del medio continuo. Facultad de Ingeniería, UNAM.</div>
+            </div>
+
+            <!-- ... resto del contenido teórico ... -->
+
+            <h3 class="subtitulo">Procedimiento Gráfico de Mohr</h3>
+            
+            <p>Únicamente se enunciarán los pasos a seguir para obtener los esfuerzos \(\sigma_n\) y \(\tau_n\), asociados a un plano, cuya normal es \(n\), por lo que está fuera del alcance de esta obra la demostración rigurosa del procedimiento.</p>
+
+            <p>Para obtener los esfuerzos \( \sigma_n \) y \( \tau_n \), mediante el procedimiento gráfico de Mohr, se siguen los siguientes pasos:</p>
+
+            <ol class="pasos-mohr" id="lista-pasos-mohr">
+                <li>Una vez definida la región de Mohr, por \( \sigma_1 \) se traza una recta perpendicular al eje \( \sigma \) y a partir de ella, pasando por \( \sigma_1 \) trazamos una recta que con la primera forme un ángulo \( \theta_1 \) (\( \theta_1 = \cos^{-1} \alpha \)).</li>
+                <li>Por \( \sigma_3 \) se traza una recta perpendicular al eje \( \sigma \) y a partir de ella, pasando por \( \sigma_3 \) se traza una recta que con la primera forme un ángulo \( \theta_3 \) (\( \theta_3 = \cos^{-1} \gamma \)).</li>
+                <li>Haciendo centro en \( C_{\alpha} \), se traza el arco de circunferencia que pasa por los puntos donde la recta A-A' interseca a las circunferencias, cuyo centro es \( C_{\beta} \) y \( C_{\gamma} \).</li>
+                <li>Con centro en \( C_\gamma \), se traza el arco de circunferencia que pasa por los puntos donde la recta B-B' interseca a las circunferencias, cuyo centro es \( C_{\alpha} \) y \( C_{\beta} \).</li>
+                <li>El punto buscado viene dado por la intersección de los dos arcos de circunferencia anteriormente trazados; las coordenadas del punto Q representan a los esfuerzos \( (\sigma_n, \tau_n) \) actuantes en el plano cuya normal es \( n \).</li>
+            </ol>
+
+        </div>
+    </section>
+
+  <!-- SECCIÓN ACTIVIDADES -->
+<section id="actividades" class="fade-in">
+    <div class="contenido-principal">
+        <h2>Actividades</h2>
+        
+        <div class="ejercicios-container">
+            <!-- EJERCICIO 1 - UNA SOLA VEZ -->
+            <div class="ejercicio-item">
+                <h3><i class="fas fa-calculator"></i> Ejercicio 1: Cálculo Analítico</h3>
+                
+                <div class="enunciado">
+                    <p><strong>Enunciado:</strong></p>
+                    <p>El tensor esfuerzo principal en un punto de un medio continuo está dado por:</p>
+                    <div class="ecuacion-display">
+                        \[ T_{ij} = \begin{bmatrix} 10 & 0 & 0 \\ 0 & 6 & 0 \\ 0 & 0 & -3 \end{bmatrix} \, \text{[MPa]} \]
+                    </div>
+                    <p>Calcula los esfuerzos \(\sigma_n\) y \(\tau_n\), de manera analítica, asociados a un plano que contiene al punto cuya normal está dada por:</p>
+                    <div class="ecuacion-display">
+                        \[ \overline{n} = \left( \frac{1}{2} i + \frac{1}{2} j + \frac{1}{\sqrt{2}} k \right) \]
+                    </div>
+                </div>
+                
+                <button class="boton mostrar-solucion" onclick="mostrarSolucion(this, 'solucion1')" style="margin-top: 15px; width: auto;">
+                    <i class="fas fa-eye"></i> Ver Solución
+                </button>
+                
+                <div class="solucion" id="solucion1" style="display: none;">
+                    <h4><i class="fas fa-check-circle"></i> Solución Ejercicio 1</h4>
+                    
+                    <p><strong>Paso 1: Cálculo del vector esfuerzo \(\vec{t}_n\)</strong></p>
+                    <div class="ecuacion-display">
+                        \[ \vec{t}_n = \begin{bmatrix} 10 & 0 & 0 \\ 0 & 6 & 0 \\ 0 & 0 & -3 \end{bmatrix} \begin{bmatrix} \frac{1}{2} \\ \frac{1}{2} \\ \frac{1}{\sqrt{2}} \end{bmatrix} = 5i + 3j - \frac{3}{\sqrt{2}} k \, \text{[MPa]} \]
+                    </div>
+                    
+                    <p><strong>Paso 2: Cálculo del esfuerzo normal \(\sigma_n\)</strong></p>
+                    <div class="ecuacion-display">
+                        \[ \sigma_n = \bar{t}_n \cdot \bar{n} = \left( 5, 3, -\frac{3}{\sqrt{2}} \right) \cdot \left( \frac{1}{2}, \frac{1}{2}, \frac{1}{\sqrt{2}} \right) \]
+                    </div>
+                    <div class="ecuacion-display">
+                        \[ \sigma_n = \frac{5}{2} + \frac{3}{2} - \frac{3}{2} = \frac{5}{2} \, \text{[MPa]} \]
+                    </div>
+                    
+                    <p><strong>Paso 3: Cálculo del esfuerzo cortante \(\tau_n\)</strong></p>
+                    <div class="ecuacion-display">
+                        \[ \tau_n = \pm \sqrt{\left| \bar{t}_n \right|^2 - \left( \sigma_n \right)^2} \]
+                    </div>
+                    <div class="ecuacion-display">
+                        \[ \left| \bar{t}_n \right|^2 = 5^2 + 3^2 + \left( \frac{-3}{\sqrt{2}} \right)^2 = 25 + 9 + \frac{9}{2} = 38.5 \]
+                    </div>
+                    <div class="ecuacion-display">
+                        \[ \tau_n = \pm \sqrt{38.5 - \left( \frac{5}{2} \right)^2} = \pm \sqrt{38.5 - 6.25} = \pm \sqrt{32.25} \]
+                    </div>
+                    <div class="ecuacion-display">
+                        \[ \tau_n = \pm 5.68 \, \text{[MPa]} \]
+                    </div>
+                    
+                    <p><strong>Resultado Final:</strong></p>
+                    <div class="ecuacion-display" style="background: #e8f4f8; padding: 15px; border-radius: 8px;">
+                        \[ \boxed{\sigma_n = 2.5 \, \text{MPa} \quad \text{y} \quad \tau_n = \pm 5.68 \, \text{MPa}} \]
+                    </div>
+                </div>
+            </div>
+            
+            <!-- EJERCICIO 2 - UNA SOLA VEZ -->
+            <div class="ejercicio-item">
+                <h3><i class="fas fa-drafting-compass"></i> Ejercicio 2: Método Gráfico de Mohr</h3>
+                
+                <div class="enunciado">
+                    <p><strong>Enunciado:</strong></p>
+                    <p>Calcula los esfuerzos \(\sigma_n\) y \(\tau_n\) del ejercicio anterior, empleando el círculo de Mohr.</p>
+                    <p>Utiliza los datos del ejercicio 1: \(\sigma_1 = 10 \, \text{MPa}\), \(\sigma_2 = 6 \, \text{MPa}\), \(\sigma_3 = -3 \, \text{MPa}\)</p>
+                </div>
+                
+                <button class="boton mostrar-solucion" onclick="mostrarSolucion(this, 'solucion2')" style="margin-top: 15px; width: auto;">
+                    <i class="fas fa-eye"></i> Ver Solución
+                </button>
+                
+                <div class="solucion" id="solucion2" style="display: none;">
+                    <h4><i class="fas fa-check-circle"></i> Solución Ejercicio 2</h4>
+                    
+                    <p><strong>Paso 1: Determinar los centros y radios de los círculos de Mohr</strong></p>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; margin: 20px 0;">
+                        <div style="background: #f8fafc; padding: 12px 15px; border-radius: 8px; border-left: 4px solid var(--azul-sub);">
+                            <span style="font-weight: 600; color: #2c3e50; display: block; margin-bottom: 5px;">Centro \(C_{\alpha}\):</span>
+                            <span style="color: var(--rojo-linea); font-weight: 700; font-size: 1.1rem;">\(\left( \frac{\sigma_2 + \sigma_3}{2}, 0 \right) = \left( \frac{6 + (-3)}{2}, 0 \right) = (1.5, 0)\)</span>
+                        </div>
+                        <div style="background: #f8fafc; padding: 12px 15px; border-radius: 8px; border-left: 4px solid var(--azul-sub);">
+                            <span style="font-weight: 600; color: #2c3e50; display: block; margin-bottom: 5px;">Radio \(R_{\alpha}\):</span>
+                            <span style="color: var(--rojo-linea); font-weight: 700; font-size: 1.1rem;">\(\frac{\sigma_2 - \sigma_3}{2} = \frac{6 - (-3)}{2} = 4.5\)</span>
+                        </div>
+                        <div style="background: #f8fafc; padding: 12px 15px; border-radius: 8px; border-left: 4px solid var(--azul-sub);">
+                            <span style="font-weight: 600; color: #2c3e50; display: block; margin-bottom: 5px;">Centro \(C_{\beta}\):</span>
+                            <span style="color: var(--rojo-linea); font-weight: 700; font-size: 1.1rem;">\(\left( \frac{\sigma_1 + \sigma_3}{2}, 0 \right) = \left( \frac{10 + (-3)}{2}, 0 \right) = (3.5, 0)\)</span>
+                        </div>
+                        <div style="background: #f8fafc; padding: 12px 15px; border-radius: 8px; border-left: 4px solid var(--azul-sub);">
+                            <span style="font-weight: 600; color: #2c3e50; display: block; margin-bottom: 5px;">Radio \(R_{\beta}\):</span>
+                            <span style="color: var(--rojo-linea); font-weight: 700; font-size: 1.1rem;">\(\frac{\sigma_1 - \sigma_3}{2} = \frac{10 - (-3)}{2} = 6.5\)</span>
+                        </div>
+                        <div style="background: #f8fafc; padding: 12px 15px; border-radius: 8px; border-left: 4px solid var(--azul-sub);">
+                            <span style="font-weight: 600; color: #2c3e50; display: block; margin-bottom: 5px;">Centro \(C_{\gamma}\):</span>
+                            <span style="color: var(--rojo-linea); font-weight: 700; font-size: 1.1rem;">\(\left( \frac{\sigma_1 + \sigma_2}{2}, 0 \right) = \left( \frac{10 + 6}{2}, 0 \right) = (8, 0)\)</span>
+                        </div>
+                        <div style="background: #f8fafc; padding: 12px 15px; border-radius: 8px; border-left: 4px solid var(--azul-sub);">
+                            <span style="font-weight: 600; color: #2c3e50; display: block; margin-bottom: 5px;">Radio \(R_{\gamma}\):</span>
+                            <span style="color: var(--rojo-linea); font-weight: 700; font-size: 1.1rem;">\(\frac{\sigma_1 - \sigma_2}{2} = \frac{10 - 6}{2} = 2\)</span>
+                        </div>
+                    </div>
+                    
+                    <p><strong>Paso 2: Procedimiento gráfico</strong></p>
+                    <ol class="pasos-mohr">
+                        <li>Dibujar los tres círculos de Mohr con centros y radios calculados</li>
+                        <li>Por \(\sigma_1 = 10\) trazar línea perpendicular al eje \(\sigma\)</li>
+                        <li>Desde \(\sigma_1\) trazar línea con ángulo \(\theta_1 = \cos^{-1} \alpha\)</li>
+                        <li>Por \(\sigma_3 = -3\) trazar línea perpendicular al eje \(\sigma\)</li>
+                        <li>Desde \(\sigma_3\) trazar línea con ángulo \(\theta_3 = \cos^{-1} \gamma\)</li>
+                        <li>Localizar intersección de arcos desde \(C_{\alpha}\) y \(C_{\gamma}\)</li>
+                    </ol>
+                    
+                    <!-- IMAGEN DEL EJERCICIO 2 -->
+                    <p><strong>Solución del problema mediante el procedimiento gráfico de Mohr</strong></p>
+                    
+                    <div class="contenedor-imagen">
+                        <div id="imagen39-container">
+                            <div class="placeholder-imagen">
+                                <i class="fas fa-chart-line"></i>
+                                <p>Solución gráfica del ejercicio usando círculo de Mohr</p>
+                                <p style="font-size: 0.8rem; color: #999;">Cargando imagen...</p>
+                            </div>
+                        </div>
+                        <div class="pie-imagen">Solución gráfica usando círculo de Mohr<br>
+                    Fuente: Rivera Constantino, R. (2024). Fundamentos de mecánica del medio continuo. Facultad de Ingeniería, UNAM.</div>
+                    </div>
+                    
+                    <p><strong>Paso 3: Lectura del punto Q</strong></p>
+                    <p>Del gráfico obtenemos las coordenadas del punto Q:</p>
+                    <div class="ecuacion-display" style="background: #e8f4f8; padding: 15px; border-radius: 8px;">
+                        \[ Q(\sigma_n, \tau_n) = (2.5, 5.68) \]
+                    </div>
+                    
+                    <p><strong>Resultado Final:</strong></p>
+                    <div class="ecuacion-display" style="background: #d4edda; padding: 15px; border-radius: 8px;">
+                        \[ \boxed{\sigma_n = 2.5 \, \text{MPa} \quad \text{y} \quad \tau_n = 5.68 \, \text{MPa}} \]
+                    </div>
+                    
+                    <p style="margin-top: 20px; font-style: italic; color: #666;">
+                        <i class="fas fa-lightbulb"></i> Nota: El resultado coincide con el obtenido analíticamente en el ejercicio 1.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+    <!-- SECCIÓN AUTOEVALUACIÓN -->
+    <section id="autoevaluacion" class="fade-in">
+        <div class="contenido-principal">
+            <h2>Autoevaluación</h2>
+            
+            <div class="seccion-actividades">
+                <!-- CUESTIONARIO -->
+                <div class="tarjeta-actividad">
+                    <h3>Cuestionario de evaluación</h3>
+                    <p>Pon a prueba tus conocimientos sobre vectores esfuerzo y círculos de Mohr con este cuestionario interactivo de 5 preguntas.</p>
+                    <button class="boton" onclick="abrirModal('modalCuestionario')">Iniciar Cuestionario</button>
+                </div>
+
+                <!-- EJERCICIO PRÁCTICO -->
+                <div class="tarjeta-actividad">
+                    <h3>Ejercicio práctico</h3>
+                    <p>Resuelve un problema aplicando el método gráfico de Mohr. Incluye verificación automática de respuestas.</p>
+                    <button class="boton" onclick="abrirModal('modalEjercicio')">Realizar Ejercicio</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- MODAL CUESTIONARIO -->
+    <div id="modalCuestionario" class="modal">
+        <div class="contenido-modal">
+            <button class="cerrar-modal" onclick="cerrarModal('modalCuestionario')">&times;</button>
+            <h2>Cuestionario de evaluación</h2>
+            <p style="color: #666; margin-bottom: 20px;">Responde las siguientes 5 preguntas. Al finalizar, se mostrarán las respuestas correctas.</p>
+            
+            <form id="formCuestionario">
+                <div class="pregunta">
+                    <p>1. ¿Cómo se calcula el módulo del vector esfuerzo normal \(\sigma_n\)?</p>
+                    <label class="opcion">
+                        <input type="radio" name="q1" value="a">
+                        a) \(\sigma_n = t_n \times n\)
+                    </label>
+                    <label class="opcion">
+                        <input type="radio" name="q1" value="b">
+                        b) \(\sigma_n = t_n \cdot n\)
+                    </label>
+                    <label class="opcion">
+                        <input type="radio" name="q1" value="c">
+                        c) \(\sigma_n = \tau_n \cdot n\)
+                    </label>
+                    <label class="opcion">
+                        <input type="radio" name="q1" value="d">
+                        d) \(\sigma_n = \tau_n \times n\)
+                    </label>
+                </div>
+
+                <div class="pregunta">
+                    <p>2. ¿Qué representa el vector esfuerzo cortante \(\tau_n\) en un plano dado?</p>
+                    <label class="opcion">
+                        <input type="radio" name="q2" value="a">
+                        a) Es perpendicular al plano de corte
+                    </label>
+                    <label class="opcion">
+                        <input type="radio" name="q2" value="b">
+                        b) Está siempre alineado con la dirección \(n\)
+                    </label>
+                    <label class="opcion">
+                        <input type="radio" name="q2" value="c">
+                        c) Se encuentra en el plano de corte y puede adoptar cualquier dirección
+                    </label>
+                    <label class="opcion">
+                        <input type="radio" name="q2" value="d">
+                        d) Se obtiene sumando \(\sigma_n\) y \(t_n\)
+                    </label>
+                </div>
+
+                <div class="pregunta">
+                    <p>3. ¿Qué establece Otto Mohr al definir el plano coordenado (\(\sigma_n, \tau_n\))?</p>
+                    <label class="opcion">
+                        <input type="radio" name="q3" value="a">
+                        a) La relación entre los esfuerzos cortantes y normales que actúan en planos principales
+                    </label>
+                    <label class="opcion">
+                        <input type="radio" name="q3" value="b">
+                        b) La correspondencia entre las normales a los planos que pasan por un punto P y los puntos (\(\sigma_n, \tau_n\)) en dicho plano
+                    </label>
+                    <label class="opcion">
+                        <input type="radio" name="q3" value="c">
+                        c) Un método para calcular las deformaciones plásticas de un material
+                    </label>
+                    <label class="opcion">
+                        <input type="radio" name="q3" value="d">
+                        d) La ecuación diferencial de equilibrio en tres dimensiones
+                    </label>
+                </div>
+
+                <div class="pregunta">
+                    <p>4. ¿Qué describe la Región de Mohr?</p>
+                    <label class="opcion">
+                        <input type="radio" name="q4" value="a">
+                        a) La zona de equilibrio entre tensión y compresión
+                    </label>
+                    <label class="opcion">
+                        <input type="radio" name="q4" value="b">
+                        b) Los puntos del plano de Mohr que representan esfuerzos realmente actuantes en planos que pasan por el punto P
+                    </label>
+                    <label class="opcion">
+                        <input type="radio" name="q4" value="c">
+                        c) El área comprendida por los círculos de Mohr principales
+                    </label>
+                    <label class="opcion">
+                        <input type="radio" name="q4" value="d">
+                        d) La trayectoria del esfuerzo cortante máximo
+                    </label>
+                </div>
+
+                <div class="pregunta">
+                    <p>5. ¿Cuál es el objetivo del procedimiento gráfico de Mohr?</p>
+                    <label class="opcion">
+                        <input type="radio" name="q5" value="a">
+                        a) Determinar las tensiones tangenciales y normales mediante representación vectorial
+                    </label>
+                    <label class="opcion">
+                        <input type="radio" name="q5" value="b">
+                        b) Calcular el tensor esfuerzo en coordenadas cartesianas
+                    </label>
+                    <label class="opcion">
+                        <input type="radio" name="q5" value="c">
+                        c) Obtener los esfuerzos \(\sigma_n\) y \(\tau_n\) de un plano mediante construcción geométrica en el círculo de Mohr
+                    </label>
+                    <label class="opcion">
+                        <input type="radio" name="q5" value="d">
+                        d) Analizar la deformación angular de un cuerpo bajo carga
+                    </label>
+                </div>
+
+                <button type="button" class="boton" style="width: 100%; margin-top: 30px;" onclick="calificarCuestionario()">
+                    Calificar Cuestionario
+                </button>
+            </form>
+
+            <div id="resultadoCuestionario" style="display: none;"></div>
+        </div>
+    </div>
+
+    <!-- MODAL EJERCICIO PRÁCTICO -->
+    <div id="modalEjercicio" class="modal">
+        <div class="contenido-modal">
+            <button class="cerrar-modal" onclick="cerrarModal('modalEjercicio')">&times;</button>
+            <h2>Ejercicio Práctico</h2>
+            
+            <div class="enunciado" style="margin-bottom: 25px;">
+                <p><strong>Problema:</strong> Dado el tensor esfuerzo:</p>
+                <div class="ecuacion-display">
+                    \[ T_{ij} = \begin{bmatrix} 15 & 0 & 0 \\ 0 & 8 & 0 \\ 0 & 0 & -5 \end{bmatrix} \, \text{[MPa]} \]
+                </div>
+                <p>Y la normal al plano:</p>
+                <div class="ecuacion-display">
+                    \[ \overline{n} = \left( \frac{1}{\sqrt{3}} i + \frac{1}{\sqrt{3}} j + \frac{1}{\sqrt{3}} k \right) \]
+                </div>
+                <p><strong>Calcula:</strong></p>
+                <ol>
+                    <li>Los centros de los círculos de Mohr (\(C_\alpha\), \(C_\beta\), \(C_\gamma\))</li>
+                    <li>Los radios de los círculos de Mohr (\(R_\alpha\), \(R_\beta\), \(R_\gamma\))</li>
+                </ol>
+            </div>
+            
+            <div id="formEjercicio">
+                <h3>Cálculo de centros:</h3>
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; margin-bottom: 10px;">Centro \(C_\alpha = \left( \frac{\sigma_2 + \sigma_3}{2}, 0 \right)\):</label>
+                    <input type="text" id="c_alpha" placeholder="Ej: (1.5, 0)" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; margin-bottom: 10px;">Centro \(C_\beta = \left( \frac{\sigma_1 + \sigma_3}{2}, 0 \right)\):</label>
+                    <input type="text" id="c_beta" placeholder="Ej: (3.5, 0)" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; margin-bottom: 10px;">Centro \(C_\gamma = \left( \frac{\sigma_1 + \sigma_2}{2}, 0 \right)\):</label>
+                    <input type="text" id="c_gamma" placeholder="Ej: (8, 0)" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                </div>
+                
+                <h3>Cálculo de radios:</h3>
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; margin-bottom: 10px;">Radio \(R_\alpha = \frac{\sigma_2 - \sigma_3}{2}\):</label>
+                    <input type="text" id="r_alpha" placeholder="Ej: 4.5" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; margin-bottom: 10px;">Radio \(R_\beta = \frac{\sigma_1 - \sigma_3}{2}\):</label>
+                    <input type="text" id="r_beta" placeholder="Ej: 6.5" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <label style="display: block; margin-bottom: 10px;">Radio \(R_\gamma = \frac{\sigma_1 - \sigma_2}{2}\):</label>
+                    <input type="text" id="r_gamma" placeholder="Ej: 2" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                </div>
+                
+                <button type="button" class="boton" style="width: 100%;" onclick="verificarEjercicio()">
+                    Verificar Respuestas
+                </button>
+            </div>
+            
+            <div id="resultadoEjercicio" style="display: none; margin-top: 20px;"></div>
+        </div>
+    </div>
+
+    <!-- SECCIÓN FUENTES -->
+    <section id="fuentes" class="fade-in">
+        <div class="contenido-principal">
+            <h2>Fuentes de Consulta</h2>
+            
+            <div class="lista-fuentes">
+                <div class="fuente-item">
+                    <strong>Rivera Constantino, R. (2024).</strong>
+                    <p>Fundamentos de Mecánica del Medio Continuo. Facultad de Ingeniería, UNAM.</p>
+                </div>
+                
+                <div class="fuente-item">
+                    <strong>Hibbeler, R. C. (2017).</strong>
+                    <p>Mechanics of Materials. Pearson Education.</p>
+                </div>
+                
+                <div class="fuente-item">
+                    <strong>Beer, F. P., Johnston, E. R., & DeWolf, J. T. (2016).</strong>
+                    <p>Mechanics of Materials. McGraw-Hill.</p>
+                </div>
+                
+                <div class="fuente-item">
+                    <strong>Recurso en línea:</strong>
+                    <p>08-MPM-Cap5-Final [PDF]. Recuperado de: http://www.ptolomeo.unam.mx:8080/jspui/bitstream/132.248.52.100/2548/8/08-MPM-Cap5-Final.pdf</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <p>© 2024 - Vector Esfuerzo y Círculos de Mohr</p>
+        <p>Mecánica del Medio Continuo - Departamento de Termofluidos</p>
+    </footer>
+
+    <!-- SCRIPT DE MATHJAX -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true,
+                processEnvironments: true
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre']
+            }
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <!-- SCRIPTS PERSONALIZADOS -->
+    <script>
+        // ========== CONFIGURACIÓN INICIAL ==========
+        document.addEventListener('DOMContentLoaded', function() {
+            // Inicializar MathJax
+            if (window.MathJax) {
+                MathJax.typesetPromise();
+            }
+            
+            // Configurar barra de progreso
+            window.addEventListener('scroll', actualizarBarraProgreso);
+            
+            // Configurar menú activo
+            configurarMenuActivo();
+            
+            // Cargar imágenes dinámicamente
+            cargarImagenesDinamicas();
+            
+            // Configurar interactividad para pasos
+            const pasos = document.querySelectorAll('.pasos-mohr li');
+            pasos.forEach(paso => {
+                paso.addEventListener('click', function() {
+                    this.classList.toggle('completado');
+                });
+            });
+        });
+
+        // ========== CARGADOR DINÁMICO DE IMÁGENES ==========
+        function cargarImagenesDinamicas() {
+            // Verificar imagen de fondo
+            const heroBanner = document.getElementById('heroBanner');
+            const fondoImg = new Image();
+            fondoImg.onload = function() {
+                console.log('✅ Imagen de fondo cargada: fondo-mohr.jpg');
+            };
+            fondoImg.onerror = function() {
+                console.log('⚠️ Imagen de fondo no encontrada, usando fallback');
+                heroBanner.classList.add('fallback');
+            };
+            fondoImg.src = 'fondo-mohr.jpg';
+
+            // Configuración de imágenes teóricas - CON TODAS LAS IMÁGENES
+            const imagenesConfig = [
+                { 
+                    id: 'imagen1-container', 
+                    nombres: ['image1.jpg', 'image1.png', 'image1.jpeg', 'image1.svg', 'image1'],
+                    descripcion: 'Figura 1.1: Descomposición del vector esfuerzo'
+                },
+                { 
+                    id: 'imagen8-container', 
+                    nombres: ['image8.jpg', 'image8.png', 'image8.jpeg', 'image8.svg', 'image8'],
+                    descripcion: 'Figura 1.2: Componentes del vector esfuerzo'
+                },
+                { 
+                    id: 'imagen10-container', 
+                    nombres: ['image10.jpg', 'image10.png', 'image10.jpeg', 'image10.svg', 'image10'],
+                    descripcion: 'Figura 1.3: Plano de Mohr'
+                },
+                { 
+                    id: 'imagen11-container', 
+                    nombres: ['image11.jpg', 'image11.png', 'image11.jpeg', 'image11.svg', 'image11'],
+                    descripcion: 'Figura 1.4: Resolución del problema de la región de Mohr'
+                },
+                { 
+                    id: 'imagen33-container', 
+                    nombres: ['image33.jpg', 'image33.png', 'image33.jpeg', 'image33.svg', 'image33'],
+                    descripcion: 'Figura 1.5: Región de Mohr'
+                },
+                { 
+                    id: 'imagen39-container', 
+                    nombres: ['image39.jpg', 'image39.png', 'image39.jpeg', 'image39.svg', 'image39'],
+                    descripcion: 'Solución gráfica del ejercicio usando círculo de Mohr'
+                }
+            ];
+
+            // Cargar cada imagen
+            imagenesConfig.forEach(config => {
+                const container = document.getElementById(config.id);
+                if (container) {
+                    cargarImagenDinamica(container, config.nombres, config.descripcion);
+                }
+            });
+        }
+
+        function cargarImagenDinamica(container, nombresArchivos, descripcion) {
+            let imagenCargada = false;
+            
+            for (let nombre of nombresArchivos) {
+                const img = new Image();
+                img.onload = function() {
+                    if (!imagenCargada) {
+                        imagenCargada = true;
+                        container.innerHTML = '';
+                        img.className = 'imagen-dinamica';
+                        img.alt = descripcion;
+                        container.appendChild(img);
+                        console.log(`✅ Imagen cargada: ${nombre}`);
+                    }
+                };
+                img.onerror = function() {
+                    // Intentar con el siguiente nombre
+                };
+                img.src = nombre;
+                
+                if (imagenCargada) break;
+            }
+            
+            // Si ninguna imagen carga, mostrar placeholder permanente después de 1 segundo
+            setTimeout(() => {
+                if (!imagenCargada) {
+                    console.log(`⚠️ No se encontró ninguna imagen para: ${nombresArchivos[0]}`);
+                    const placeholder = container.querySelector('.placeholder-imagen');
+                    if (placeholder) {
+                        const p = placeholder.querySelector('p:last-child');
+                        if (p) {
+                            p.innerHTML = `<span style="color: #e74c3c;">Imagen no encontrada</span><br>
+                                          <small>Buscar: ${nombresArchivos.slice(0, 3).join(', ')}...</small>`;
+                        }
+                    }
+                }
+            }, 1000);
+        }
+
+        // ========== BARRA DE PROGRESO ==========
+        function actualizarBarraProgreso() {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            const barra = document.getElementById("barraProgreso");
+            if (barra) {
+                barra.style.width = scrolled + "%";
+            }
+        }
+
+        // ========== MENÚ ACTIVO ==========
+        function configurarMenuActivo() {
+            const secciones = document.querySelectorAll("section[id]");
+            const enlacesMenu = document.querySelectorAll(".menu a");
+            
+            const observador = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const id = entry.target.getAttribute("id");
+                        enlacesMenu.forEach(enlace => {
+                            enlace.classList.remove("activo");
+                            if (enlace.getAttribute("href") === `#${id}`) {
+                                enlace.classList.add("activo");
+                            }
+                        });
+                    }
+                });
+            }, { threshold: 0.3 });
+
+            secciones.forEach(seccion => observador.observe(seccion));
+        }
+
+        // ========== GESTIÓN DE MODALES ==========
+        function abrirModal(idModal) {
+            const modal = document.getElementById(idModal);
+            if (modal) {
+                modal.style.display = 'block';
+                document.body.style.overflow = 'hidden';
+                
+                // Re-renderizar MathJax si es necesario
+                if (window.MathJax) {
+                    setTimeout(() => MathJax.typesetPromise(), 100);
+                }
+            }
+        }
+
+        function cerrarModal(idModal) {
+            const modal = document.getElementById(idModal);
+            if (modal) {
+                modal.style.display = 'none';
+                document.body.style.overflow = 'auto';
+                
+                // Limpiar resultados
+                const resultado = document.getElementById('resultadoCuestionario');
+                if (resultado) {
+                    resultado.style.display = 'none';
+                    resultado.innerHTML = '';
+                }
+                
+                const resultadoEjercicio = document.getElementById('resultadoEjercicio');
+                if (resultadoEjercicio) {
+                    resultadoEjercicio.style.display = 'none';
+                    resultadoEjercicio.innerHTML = '';
+                    
+                    // Limpiar campos del ejercicio
+                    ['c_alpha', 'c_beta', 'c_gamma', 'r_alpha', 'r_beta', 'r_gamma'].forEach(id => {
+                        const campo = document.getElementById(id);
+                        if (campo) campo.value = '';
+                    });
+                }
+            }
+        }
+
+        // Cerrar modal al hacer clic fuera
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+                document.body.style.overflow = 'auto';
+            }
+        }
+
+        // Cerrar con tecla ESC
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                const modales = document.querySelectorAll('.modal');
+                modales.forEach(modal => {
+                    modal.style.display = 'none';
+                });
+                document.body.style.overflow = 'auto';
+            }
+        });
+
+        // ========== CALIFICAR CUESTIONARIO ==========
+        function calificarCuestionario() {
+            const respuestasCorrectas = {
+                q1: 'b',  // σ_n = t_n · n
+                q2: 'c',  // Se encuentra en el plano de corte y puede adoptar cualquier dirección
+                q3: 'b',  // La correspondencia entre las normales a los planos...
+                q4: 'b',  // Los puntos del plano de Mohr que representan esfuerzos realmente actuantes...
+                q5: 'c'   // Obtener los esfuerzos σ_n y τ_n de un plano...
+            };
+
+            let aciertos = 0;
+            const totalPreguntas = Object.keys(respuestasCorrectas).length;
+
+            for (const [pregunta, respuestaCorrecta] of Object.entries(respuestasCorrectas)) {
+                const opcionSeleccionada = document.querySelector(`input[name="${pregunta}"]:checked`);
+                
+                if (opcionSeleccionada) {
+                    if (opcionSeleccionada.value === respuestaCorrecta) {
+                        aciertos++;
+                    } else {
+                        // Marcar respuesta incorrecta
+                        opcionSeleccionada.parentElement.style.background = '#f8d7da';
+                        opcionSeleccionada.parentElement.style.borderColor = '#f5c6cb';
+                    }
+                    
+                    // Marcar respuesta correcta
+                    const opcionCorrecta = document.querySelector(`input[name="${pregunta}"][value="${respuestaCorrecta}"]`);
+                    if (opcionCorrecta) {
+                        opcionCorrecta.parentElement.style.background = '#d4edda';
+                        opcionCorrecta.parentElement.style.borderColor = '#c3e6cb';
+                    }
+                }
+            }
+
+            const porcentaje = (aciertos / totalPreguntas) * 100;
+            const resultadoDiv = document.getElementById('resultadoCuestionario');
+            if (!resultadoDiv) return;
+            
+            resultadoDiv.style.display = 'block';
+            
+            let mensaje = `<div class="resultado ${porcentaje >= 80 ? 'exito' : porcentaje >= 60 ? 'info' : 'error'}">`;
+            mensaje += `<h3>Resultado: ${aciertos}/${totalPreguntas} (${porcentaje.toFixed(1)}%)</h3>`;
+            
+            if (porcentaje === 100) {
+                mensaje += `<p><i class="fas fa-trophy"></i> ¡Excelente! Dominas completamente el tema.</p>`;
+            } else if (porcentaje >= 80) {
+                mensaje += `<p><i class="fas fa-check-circle"></i> Muy bien, has demostrado un buen entendimiento.</p>`;
+            } else if (porcentaje >= 60) {
+                mensaje += `<p><i class="fas fa-exclamation-circle"></i> Puedes mejorar, revisa los conceptos.</p>`;
+            } else {
+                mensaje += `<p><i class="fas fa-book"></i> Es recomendable repasar la teoría.</p>`;
+            }
+            
+            mensaje += `<p style="margin-top: 15px;"><strong>Respuestas correctas:</strong></p>`;
+            mensaje += `<ol style="text-align: left; margin-left: 20px;">`;
+            mensaje += `<li>b) σ_n = t_n · n</li>`;
+            mensaje += `<li>c) Se encuentra en el plano de corte y puede adoptar cualquier dirección</li>`;
+            mensaje += `<li>b) La correspondencia entre las normales a los planos...</li>`;
+            mensaje += `<li>b) Los puntos del plano de Mohr que representan esfuerzos realmente actuantes...</li>`;
+            mensaje += `<li>c) Obtener los esfuerzos σ_n y τ_n de un plano...</li>`;
+                mensaje += `</ol>`;
+    
+    // AÑADIR BOTÓN DE REINICIAR
+    mensaje += `<br><button class="boton" onclick="reiniciarCuestionario()" style="margin-top: 15px;">
+                <i class="fas fa-redo"></i> Intentar de nuevo
+                </button>`;
+    
+    mensaje += `</div>`;
+            
+            resultadoDiv.innerHTML = mensaje;
+            resultadoDiv.scrollIntoView({ behavior: 'smooth' });
+            
+            // Forzar re-renderizado de MathJax
+            if (window.MathJax) {
+                MathJax.typesetPromise();
+            }
+        }
+
+        // ========== VERIFICAR EJERCICIO PRÁCTICO ==========
+        function verificarEjercicio() {
+            // Valores correctos (para σ1=15, σ2=8, σ3=-5)
+            const respuestasCorrectas = {
+                c_alpha: "(1.5, 0)",    // (8 + (-5))/2 = 1.5
+                c_beta: "(5, 0)",       // (15 + (-5))/2 = 5
+                c_gamma: "(11.5, 0)",   // (15 + 8)/2 = 11.5
+                r_alpha: "6.5",         // (8 - (-5))/2 = 6.5
+                r_beta: "10",           // (15 - (-5))/2 = 10
+                r_gamma: "3.5"          // (15 - 8)/2 = 3.5
+            };
+
+            let aciertos = 0;
+            const total = 6;
+            let resultadoHTML = '<div class="resultado">';
+
+            // Verificar cada respuesta
+            for (const [id, respuestaCorrecta] of Object.entries(respuestasCorrectas)) {
+                const input = document.getElementById(id);
+                if (input) {
+                    const respuestaUsuario = input.value.trim();
+                    
+                    // Comparación flexible (ignora espacios extras)
+                    if (respuestaUsuario.toLowerCase().replace(/\s+/g, '') === 
+                        respuestaCorrecta.toLowerCase().replace(/\s+/g, '')) {
+                        aciertos++;
+                        input.style.borderColor = '#28a745';
+                        input.style.background = '#d4edda';
+                    } else {
+                        input.style.borderColor = '#dc3545';
+                        input.style.background = '#f8d7da';
+                    }
+                }
+            }
+
+            const porcentaje = (aciertos / total) * 100;
+            
+            if (porcentaje === 100) {
+                resultadoHTML = `<div class="resultado exito">`;
+                resultadoHTML += `<h3><i class="fas fa-trophy"></i> ¡Perfecto! ${aciertos}/${total}</h3>`;
+                resultadoHTML += `<p>Has calculado correctamente todos los centros y radios.</p>`;
+            } else if (porcentaje >= 70) {
+                resultadoHTML = `<div class="resultado info">`;
+                resultadoHTML += `<h3><i class="fas fa-check-circle"></i> Bien hecho ${aciertos}/${total}</h3>`;
+                resultadoHTML += `<p>Tienes la mayoría de respuestas correctas.</p>`;
+            } else {
+                resultadoHTML = `<div class="resultado error">`;
+                resultadoHTML += `<h3><i class="fas fa-exclamation-triangle"></i> Puedes mejorar ${aciertos}/${total}</h3>`;
+                resultadoHTML += `<p>Revisa los cálculos de centros y radios.</p>`;
+            }
+            
+            resultadoHTML += `<div style="margin-top: 20px; text-align: left;">`;
+            resultadoHTML += `<p><strong>Solución correcta:</strong></p>`;
+            resultadoHTML += `<ul>`;
+            resultadoHTML += `<li>C_α = (1.5, 0)</li>`;
+            resultadoHTML += `<li>C_β = (5, 0)</li>`;
+            resultadoHTML += `<li>C_γ = (11.5, 0)</li>`;
+            resultadoHTML += `<li>R_α = 6.5</li>`;
+            resultadoHTML += `<li>R_β = 10</li>`;
+            resultadoHTML += `<li>R_γ = 3.5</li>`;
+            resultadoHTML += `</ul>`;
+            resultadoHTML += `</div>`;
+            resultadoHTML += `<button class="boton" onclick="if(window.reintentarEjercicio) window.reintentarEjercicio()" style="margin-top: 15px;">Intentar de nuevo</button>`;
+            resultadoHTML += `</div>`;
+            
+            const resultadoDiv = document.getElementById('resultadoEjercicio');
+            if (resultadoDiv) {
+                resultadoDiv.style.display = 'block';
+                resultadoDiv.innerHTML = resultadoHTML;
+                resultadoDiv.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+                // ========== MOSTRAR/OCULTAR SOLUCIONES ==========
+        function mostrarSolucion(boton, idSolucion) {
+            const solucion = document.getElementById(idSolucion);
+            if (!solucion) {
+                console.error('No se encontró la solución con id:', idSolucion);
+                return;
+            }
+            
+            if (solucion.style.display === 'none' || solucion.style.display === '') {
+                // Mostrar solución
+                solucion.style.display = 'block';
+                boton.innerHTML = '<i class="fas fa-eye-slash"></i> Ocultar Solución';
+                boton.classList.add('ocultar-solucion');
+                boton.classList.remove('mostrar-solucion');
+                
+                // Desplazar hacia la solución
+                setTimeout(() => {
+                    solucion.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                }, 100);
+                
+                // Forzar re-renderizado de MathJax si es necesario
+                if (window.MathJax) {
+                    setTimeout(() => MathJax.typesetPromise(), 100);
+                }
+            } else {
+                // Ocultar solución
+                solucion.style.display = 'none';
+                boton.innerHTML = '<i class="fas fa-eye"></i> Ver Solución';
+                boton.classList.add('mostrar-solucion');
+                boton.classList.remove('ocultar-solucion');
+            }
+        }
+
+               // ========== REINTENTAR EJERCICIO ==========
+        function reintentarEjercicio() {
+            console.log('🎯 Función reintentarEjercicio ejecutada');
+            
+            const campos = ['c_alpha', 'c_beta', 'c_gamma', 'r_alpha', 'r_beta', 'r_gamma'];
+            
+            campos.forEach(id => {
+                const input = document.getElementById(id);
+                if (input) {
+                    input.value = '';
+                    input.style.borderColor = '#ddd';
+                    input.style.background = 'white';
+                }
+            });
+            
+            const resultadoDiv = document.getElementById('resultadoEjercicio');
+            if (resultadoDiv) {
+                resultadoDiv.style.display = 'none';
+                resultadoDiv.innerHTML = '';
+            }
+            
+            return false;
+        }
+
+        window.reintentarEjercicio = reintentarEjercicio;
+
+        // ========== REINICIAR CUESTIONARIO ==========
+        function reiniciarCuestionario() {
+            console.log('🔄 Reiniciando cuestionario');
+            
+            // 1. Desmarcar todas las respuestas
+            const radioButtons = document.querySelectorAll('#formCuestionario input[type="radio"]');
+            radioButtons.forEach(radio => {
+                radio.checked = false;
+            });
+            
+            // 2. Quitar colores de las opciones
+            const opciones = document.querySelectorAll('#formCuestionario .opcion');
+            opciones.forEach(opcion => {
+                opcion.style.background = '#f8fafc';
+                opcion.style.borderColor = '#e2e8f0';
+                opcion.style.border = '2px solid #e2e8f0';
+            });
+            
+            // 3. Ocultar resultados anteriores
+            const resultadoDiv = document.getElementById('resultadoCuestionario');
+            if (resultadoDiv) {
+                resultadoDiv.style.display = 'none';
+                resultadoDiv.innerHTML = '';
+            }
+            
+            // 4. Volver al inicio del cuestionario
+            const form = document.getElementById('formCuestionario');
+            if (form) {
+                form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+            
+            return false;
+        }
+
+        // ========== NAVEGACIÓN SUAVE ==========
+
+        // ========== NAVEGACIÓN SUAVE ==========
+        document.querySelectorAll('a[href^="#"]').forEach(enlace => {
+            enlace.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                const destino = this.getAttribute('href');
+                if (destino === '#') return;
+                
+                const elementoDestino = document.querySelector(destino);
+                if (elementoDestino) {
+                    const offset = 80;
+                    const posicion = elementoDestino.offsetTop - offset;
+                    
+                    window.scrollTo({
+                        top: posicion,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
